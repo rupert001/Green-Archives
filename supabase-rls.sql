@@ -1,3 +1,43 @@
+-- Schema Enums & Table Updates for The Green Archives
+
+-- Create Discipline Enum
+DO $$ BEGIN
+  CREATE TYPE public.discipline_enum AS ENUM (
+    'Artificial Intelligence, Robotics',
+    'Information, Network Security',
+    'Databases, Information Systems',
+    'Visual Graphics, User Interface',
+    'Numerical Analysis, Computation',
+    'Systems, Network Architecture',
+    'Software Design, Code Compilers',
+    'Theoretical Models, Algorithms'
+  );
+EXCEPTION
+  WHEN duplicate_object THEN null;
+END $$;
+
+-- Create AdRIC Lab Enum
+DO $$ BEGIN
+  CREATE TYPE public.adric_lab_enum AS ENUM (
+    'BIOL',
+    'CAR',
+    'CITE4D',
+    'CeLT',
+    'CeHCI',
+    'CNIS',
+    'CIVI',
+    'GAME',
+    'HXIL',
+    'TE3D'
+  );
+EXCEPTION
+  WHEN duplicate_object THEN null;
+END $$;
+
+-- Ensure adric_lab column exists on submissions
+ALTER TABLE public.submissions 
+ADD COLUMN IF NOT EXISTS adric_lab public.adric_lab_enum DEFAULT NULL;
+
 -- Row Level Security (RLS) Policies for The Green Archives
 
 -- 1. USERS TABLE POLICIES
@@ -28,7 +68,7 @@ CREATE POLICY "Staff and Evaluators can view all submissions" ON public.submissi
     EXISTS (
       SELECT 1 FROM public.users
       WHERE account_id = auth.uid()
-      AND account_role IN ('coordinator', 'admin', 'staff', 'faculty')
+      AND account_role IN ('coordinator', 'admin', 'assistant', 'staff', 'faculty')
     )
   );
 
@@ -38,7 +78,7 @@ CREATE POLICY "Admins and Coordinators can update submissions" ON public.submiss
     EXISTS (
       SELECT 1 FROM public.users
       WHERE account_id = auth.uid()
-      AND account_role IN ('coordinator', 'admin', 'staff')
+      AND account_role IN ('coordinator', 'admin', 'assistant', 'staff')
     )
   );
 

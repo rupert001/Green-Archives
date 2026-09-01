@@ -1,4 +1,4 @@
-export type UserRole = 'student' | 'coordinator' | 'admin' | 'staff' | 'faculty';
+export type UserRole = 'student' | 'coordinator' | 'admin' | 'assistant' | 'staff' | 'faculty';
 export type DepartmentType = 'IT' | 'CT' | 'ST';
 export type ReleaseType = 'immediate' | 'embargoed' | 'storage_only';
 export type EmbargoSpan = 'none' | '1yr' | '2yr' | '3yr';
@@ -8,6 +8,28 @@ export type PanelRole = 'adviser' | 'chair' | 'member' | 'coordinator' | 'dept_h
 export type TagCategory = 'domain' | 'keyword' | 'tool';
 export type ReviewStage = 'validation' | 'compliance' | 'scope';
 export type DecisionType = 'pass' | 'fail' | 'accept' | 'reject';
+
+export type DisciplineType =
+  | 'Artificial Intelligence, Robotics'
+  | 'Information, Network Security'
+  | 'Databases, Information Systems'
+  | 'Visual Graphics, User Interface'
+  | 'Numerical Analysis, Computation'
+  | 'Systems, Network Architecture'
+  | 'Software Design, Code Compilers'
+  | 'Theoretical Models, Algorithms';
+
+export type AdricLab =
+  | 'BIOL'
+  | 'CAR'
+  | 'CITE4D'
+  | 'CeLT'
+  | 'CeHCI'
+  | 'CNIS'
+  | 'CIVI'
+  | 'GAME'
+  | 'HXIL'
+  | 'TE3D';
 
 export interface UserProfile {
   account_id: string; // FK to auth.users.id
@@ -23,7 +45,8 @@ export interface Submission {
   student_id: string;
   work_title: string;
   abstract_text: string;
-  discipline: string;
+  discipline: DisciplineType;
+  adric_lab?: AdricLab | null;
   degree_name: string;
   release_type: ReleaseType;
   embargo_span: EmbargoSpan;
@@ -101,7 +124,8 @@ export type Database = {
           student_id: string;
           work_title: string;
           abstract_text: string;
-          discipline: string;
+          discipline: DisciplineType;
+          adric_lab?: AdricLab | null;
           degree_name: string;
           release_type?: ReleaseType;
           embargo_span?: EmbargoSpan;
@@ -115,7 +139,8 @@ export type Database = {
           student_id: string;
           work_title: string;
           abstract_text: string;
-          discipline: string;
+          discipline: DisciplineType;
+          adric_lab?: AdricLab | null;
           degree_name: string;
           release_type?: ReleaseType;
           embargo_span?: EmbargoSpan;
@@ -224,6 +249,8 @@ export type Database = {
       tag_category_enum: TagCategory;
       review_stage_enum: ReviewStage;
       decision_type_enum: DecisionType;
+      discipline_enum: DisciplineType;
+      adric_lab_enum: AdricLab;
     };
     CompositeTypes: Record<string, never>;
   };
