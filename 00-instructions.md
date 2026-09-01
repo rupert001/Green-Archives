@@ -16,16 +16,16 @@ A centralized digital repository for the College of Computer Studies (CCS) at De
 - Framework: Next.js with App Router, API Routes for the backend layer
 - Database: PostgreSQL via Supabase, with Supabase Auth for accounts
 - Files: AWS S3 for storage, a deliberate choice, do not swap it out
-- Roles: student, coordinator, admin, staff, faculty scope every screen
-- Chapters split by admin-confirmed page ranges, not text detection
+- Roles: student, coordinator, admin, assistant, faculty scope every screen
+- Chapters split by admin/assistant-confirmed page ranges, not text detection
 - Scope covers post-defense archival only, no proposal or defense steps
 
 ## Build Order
 
-1. Auth screens (sign-in, sign-up) and the users table
+1. Common screens (sign-in, sign-up) and the users table
 2. Student submission form and the submissions tables
 3. Coordinator review screens and the review_actions table
 4. Admin approval screens with embargo and scope controls
-5. Staff document prep screens, watermark and split via pdf-lib
+5. Assistant document prep screens, watermark and split via pdf-lib
 6. Public discovery screens, search and the project profile
 7. Analytics dashboard across domain, panel, and review metrics

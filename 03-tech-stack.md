@@ -6,7 +6,7 @@ Language: TypeScript throughout, frontend, API routes, and scripts. No plain .js
 - Frontend — Next.js, App Router, React with routes and SSR
 - Backend — Next.js API Routes, typed request and response
 - Database — PostgreSQL via Supabase, structured data storage
-- Auth — Supabase Auth, role-based access for all four roles
+- Auth — Supabase Auth, role-based access for all five roles
 - File Storage — AWS S3, not Supabase Storage, a deliberate choice
 - PDF Tools — pdf-lib, watermark, copyright page, chapter split
 - Style — Tailwind CSS, utility-first style for form-heavy screens

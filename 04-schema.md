@@ -5,7 +5,7 @@
 - account_id — Unique identifier for the account
 - full_name — Full legal name of the account
 - email_address — DLSU-issued email of the account
-- account_role — student / coordinator / admin / staff / faculty
+- account_role — student / coordinator / admin / assistant / faculty
 - home_dept — IT / CT / ST
 - created_on — Date the account was made
 
@@ -15,7 +15,8 @@
 - student_id — FK → users.account_id
 - work_title — Title of the submitted work
 - abstract_text — Summary of the submitted work
-- discipline — Subject category of the work
+- discipline — CCS research field enum of the work
+- adric_lab — Optional AdRIC laboratory affiliation
 - degree_name — Degree program of the student
 - release_type — immediate / embargoed / storage_only
 - embargo_span — none / 1yr / 2yr / 3yr
@@ -61,3 +62,28 @@
 - decision_type — pass / fail / accept / reject
 - review_notes — Comments left by the reviewer
 - created_on — Date the action took place
+
+## Enums Reference
+
+### discipline
+- Artificial Intelligence, Robotics
+- Information, Network Security
+- Databases, Information Systems
+- Visual Graphics, User Interface
+- Numerical Analysis, Computation
+- Systems, Network Architecture
+- Software Design, Code Compilers
+- Theoretical Models, Algorithms
+
+### adric_lab (optional)
+- BIOL — Bioinformatics & Data Analysis Lab
+- CAR — Center for Automation Research
+- CITE4D — Center for ICT for Development
+- CeLT — Center for Language Technologies
+- CeHCI — Center for Human-Computer Interaction
+- CNIS —  Center for Networks & Information Security
+- CIVI — Center for Immersive Visual Systems
+- GAME — Graphics, Animation, Media, Entertainment
+- HXIL — Human Experience & Interaction Lab
+- TE3D — Technology, Educ., Ent., Empathy, Design
+

@@ -25,9 +25,9 @@ Animo Repository lacks the structural depth and analytical metrics needed to sup
 - No scheduled checks for inaccessible or corrupted archived files.
 
 ### People
-- Staff encode metadata for each item with no set template.
+- Assistants encode metadata for each item with no set template.
 - One IR Admin amends metadata across the whole repository.
-- Staff lack expertise and domain familiarity to input technical terms.
+- Assistants lack expertise and domain familiarity to input terms.
 - No second reviewer checks metadata accuracy before publication.
 
 ## General Objective
@@ -59,4 +59,3 @@ Develop The Green Archives, a centralized digital repository for CCS (IT, CT, ST
 Covers post-defense archival operations for CCS (IT, CT, ST). System activities start only after panel members approve the final manuscript and sign the official approval sheet. Captures metadata for tools and frameworks, automates ETD Coordinator review tasks, applies digital watermarks, splits chapter PDF files, and enforces embargo release rules. Delivers multi-criteria search and college research analytics.
 
 Explicitly excluded: capstone proposal stages, defense dates, re-defense evaluations, panel rubrics, live source code execution.
-

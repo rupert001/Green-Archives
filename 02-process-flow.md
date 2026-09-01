@@ -1,6 +1,6 @@
 # To-Be Process Flow
 
-Actors: Student Author, ETD Coordinator, CCS Repository Admin, CCS Repository Staff
+Actors: Student Author, ETD Coordinator, CCS Repository Admin, CCS Repository Assistant
 
 - Start Event (Student Author): Approved Post-Defense Clearance Received
   - Activity (Student Author): Access Green Archives Portal
@@ -28,16 +28,16 @@ Actors: Student Author, ETD Coordinator, CCS Repository Admin, CCS Repository St
       - Activity (Student Author): Revise And Resubmit Details
     - Branch B (Accept):
       - Activity (CCS Repository Admin): Approve Archival Record
-      - Activity (CCS Repository Staff): Audit And Edit Metadata
+      - Activity (CCS Repository Assistant): Audit And Edit Metadata
       - Activity (CCS Repository Admin): Set Embargo Controls
-  - Activity (CCS Repository Staff): Download Approved Manuscript File
-  - Parallel Gateway (CCS Repository Staff): Execute Document Preparation
+  - Activity (CCS Repository Assistant): Download Approved Manuscript File
+  - Parallel Gateway (CCS Repository Assistant): Execute Document Preparation
     - Path 1: Apply Digital Page Watermark
     - Path 2: Add Official Copyright Page
     - Path 3: Split Document Into Chapters
     - Path 4: Index Metadata For Search
-  - Parallel Gateway (CCS Repository Staff): Complete Document Preparation
-  - Activity (CCS Repository Staff): Upload Processed Chapter Files
+  - Parallel Gateway (CCS Repository Assistant): Complete Document Preparation
+  - Activity (CCS Repository Assistant): Upload Processed Chapter Files
   - Activity (CCS Repository Admin): Publish Record To Repository
   - Activity (CCS Repository Admin): Update Analytics Dashboard
 - End Event (CCS Repository Admin): Archival Publication Finished
@@ -48,6 +48,6 @@ draft → active (validation, compliance, or scope review) → rejected (any gat
 
 ## Notes for build
 
-- Chapters split by admin/staff-confirmed page ranges, not automatic text detection.
+- Chapters split by admin/assistant-confirmed page ranges, not automatic text detection.
 - Document prep (watermark, copyright page, chapter split, search index) can run in parallel — no dependency order between them.
-- Metadata edits belong to Staff, not Admin — Admin's role is approval, embargo, and scope, not data entry.
+- Metadata edits belong to Assistant, not Admin — Admin's role is approval, embargo, and scope, not data entry.
