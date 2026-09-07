@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ChevronDown, User, ArrowRight, Archive } from 'lucide-react';
+import { ChevronDown, User, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export default function Navbar() {
@@ -17,15 +17,15 @@ export default function Navbar() {
   ];
 
   const adricLabs = [
-    { name: 'BIOL - Bioinformatics Lab', code: 'BIOL', href: '/discovery/results?lab=BIOL' },
+    { name: 'BioL - Bioinformatics Lab', code: 'BioL', href: '/discovery/results?lab=BioL' },
     { name: 'CAR - Automation Research', code: 'CAR', href: '/discovery/results?lab=CAR' },
-    { name: 'CITE4D - Development Research', code: 'CITE4D', href: '/discovery/results?lab=CITE4D' },
-    { name: 'CeLT - Language Technology', code: 'CeLT', href: '/discovery/results?lab=CeLT' },
-    { name: 'CeHCI - Interface Research', code: 'CeHCI', href: '/discovery/results?lab=CeHCI' },
-    { name: 'CNIS - Network Security', code: 'CNIS', href: '/discovery/results?lab=CNIS' },
-    { name: 'CIVI - Immersive Systems', code: 'CIVI', href: '/discovery/results?lab=CIVI' },
-    { name: 'GAME - Animation Systems', code: 'GAME', href: '/discovery/results?lab=GAME' },
-    { name: 'HXIL - Experience Research', code: 'HXIL', href: '/discovery/results?lab=HXIL' },
+    { name: 'CITE4D - ICT for Development', code: 'CITE4D', href: '/discovery/results?lab=CITE4D' },
+    { name: 'CeLT - Language Technologies', code: 'CeLT', href: '/discovery/results?lab=CeLT' },
+    { name: 'CeHCI - Computer Innovations', code: 'CeHCI', href: '/discovery/results?lab=CeHCI' },
+    { name: 'CNIS - Information Security', code: 'CNIS', href: '/discovery/results?lab=CNIS' },
+    { name: 'CIVI - Visual Innovations', code: 'CIVI', href: '/discovery/results?lab=CIVI' },
+    { name: 'GAME - Graphics and Animation', code: 'GAME', href: '/discovery/results?lab=GAME' },
+    { name: 'HXIL - Human X Interaction', code: 'HXIL', href: '/discovery/results?lab=HXIL' },
     { name: 'TE3D - Technology Design', code: 'TE3D', href: '/discovery/results?lab=TE3D' },
   ];
 
@@ -34,15 +34,24 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         {/* Left: Brand + Navigation Items */}
         <div className="flex items-center gap-8">
-          {/* Brand Logo / Link (Archive Icon, Sharp Geometry) */}
+          {/* Brand Logo / Link (+ and x Asterisk in DLSU Green) */}
           <Link
             href="/common/dashboard"
-            className="flex items-center gap-2.5 font-bold text-base tracking-tight text-slate-900 hover:text-dlsu-green transition group"
+            className="flex items-center gap-2 font-bold text-base tracking-tight text-dlsu-green hover:text-dlsu-dark transition group"
           >
-            <div className="w-8 h-8 rounded-none bg-dlsu-green flex items-center justify-center text-white shadow-sm group-hover:bg-dlsu-dark transition">
-              <Archive className="w-4 h-4" />
-            </div>
-            <span>Green Archives</span>
+            <svg
+              viewBox="0 0 24 24"
+              className="w-5 h-5 text-dlsu-green fill-none stroke-current stroke-[2.5]"
+              strokeLinecap="square"
+            >
+              {/* "+" arms */}
+              <line x1="12" y1="2" x2="12" y2="22" />
+              <line x1="2" y1="12" x2="22" y2="12" />
+              {/* "x" arms */}
+              <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+              <line x1="19.07" y1="4.93" x2="4.93" y2="19.07" />
+            </svg>
+            <span className="text-dlsu-green font-bold">Green Archives</span>
           </Link>
 
           {/* Nav Items */}
@@ -76,7 +85,7 @@ export default function Navbar() {
               )}
             </div>
 
-            {/* Laboratories Hover Dropdown (Single Column, No Header Label) */}
+            {/* Laboratories Hover Dropdown (Single Column) */}
             <div
               className="relative"
               onMouseEnter={() => setLabsOpen(true)}

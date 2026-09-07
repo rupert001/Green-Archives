@@ -39,10 +39,10 @@ export default function DashboardPage() {
     <div className="space-y-12 py-4 max-w-5xl mx-auto">
       {/* Hero Section */}
       <section className="space-y-6 pt-6">
-        {/* Title Case Headline & 2-Line Description */}
+        {/* Sentence Case Headline & 2-Line Description */}
         <div className="space-y-3">
           <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-            Departmental Research Made More Accessible
+            Departmental research made more accessible
           </h1>
           <p className="text-sm text-slate-600 max-w-3xl leading-relaxed">
             A centralized open repository for undergraduate theses, project documentation, and laboratory research at De La Salle University. Explore decades of verified student scholarship across every major field of computer studies.

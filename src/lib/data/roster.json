@@ -1,0 +1,50 @@
+[
+  {
+    "email": "student.st@dlsu.edu.ph",
+    "full_name": "Student ST Author",
+    "role": "student",
+    "home_dept": "ST"
+  },
+  {
+    "email": "student.it@dlsu.edu.ph",
+    "full_name": "Student IT Author",
+    "role": "student",
+    "home_dept": "IT"
+  },
+  {
+    "email": "student.ct@dlsu.edu.ph",
+    "full_name": "Student CT Author",
+    "role": "student",
+    "home_dept": "CT"
+  },
+  {
+    "email": "coordinator.st@dlsu.edu.ph",
+    "full_name": "ST Department Coordinator",
+    "role": "coordinator",
+    "home_dept": "ST"
+  },
+  {
+    "email": "coordinator.it@dlsu.edu.ph",
+    "full_name": "IT Department Coordinator",
+    "role": "coordinator",
+    "home_dept": "IT"
+  },
+  {
+    "email": "coordinator.ct@dlsu.edu.ph",
+    "full_name": "CT Department Coordinator",
+    "role": "coordinator",
+    "home_dept": "CT"
+  },
+  {
+    "email": "assistant.ccs@dlsu.edu.ph",
+    "full_name": "CCS Repository Assistant",
+    "role": "assistant",
+    "home_dept": null
+  },
+  {
+    "email": "admin.ccs@dlsu.edu.ph",
+    "full_name": "CCS Repository Administrator",
+    "role": "admin",
+    "home_dept": null
+  }
+]

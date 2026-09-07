@@ -36,7 +36,7 @@ export interface UserProfile {
   full_name: string;
   email_address: string;
   account_role: UserRole;
-  home_dept: DepartmentType;
+  home_dept: DepartmentType | null;
   created_on?: string;
 }
 
@@ -103,18 +103,18 @@ export type Database = {
           account_id: string;
           full_name: string;
           email_address: string;
-          account_role: UserRole;
-          home_dept: DepartmentType;
+          account_role?: UserRole;
+          home_dept?: DepartmentType | null;
           created_on?: string;
         };
-        Update: Partial<{
-          account_id: string;
-          full_name: string;
-          email_address: string;
-          account_role: UserRole;
-          home_dept: DepartmentType;
+        Update: {
+          account_id?: string;
+          full_name?: string;
+          email_address?: string;
+          account_role?: UserRole;
+          home_dept?: DepartmentType | null;
           created_on?: string;
-        }>;
+        };
         Relationships: [];
       };
       submissions: {
@@ -134,21 +134,21 @@ export type Database = {
           created_on?: string;
           updated_on?: string;
         };
-        Update: Partial<{
+        Update: {
           submission_id?: string;
-          student_id: string;
-          work_title: string;
-          abstract_text: string;
-          discipline: DisciplineType;
+          student_id?: string;
+          work_title?: string;
+          abstract_text?: string;
+          discipline?: DisciplineType;
           adric_lab?: AdricLab | null;
-          degree_name: string;
+          degree_name?: string;
           release_type?: ReleaseType;
           embargo_span?: EmbargoSpan;
           ip_covered?: boolean;
           review_state?: ReviewState;
           created_on?: string;
           updated_on?: string;
-        }>;
+        };
         Relationships: [];
       };
       submission_files: {
@@ -165,18 +165,18 @@ export type Database = {
           uploaded_by: string;
           uploaded_on?: string;
         };
-        Update: Partial<{
+        Update: {
           file_record?: string;
-          submission_id: string;
-          file_kind: FileKind;
-          storage_key: string;
-          file_bytes: number;
+          submission_id?: string;
+          file_kind?: FileKind;
+          storage_key?: string;
+          file_bytes?: number;
           chapter_num?: number | null;
           start_page?: number | null;
           close_page?: number | null;
-          uploaded_by: string;
+          uploaded_by?: string;
           uploaded_on?: string;
-        }>;
+        };
         Relationships: [];
       };
       submission_panel: {
@@ -188,13 +188,13 @@ export type Database = {
           panel_role: PanelRole;
           name_public?: boolean;
         };
-        Update: Partial<{
+        Update: {
           panel_record?: string;
-          submission_id: string;
-          panelist_id: string;
-          panel_role: PanelRole;
+          submission_id?: string;
+          panelist_id?: string;
+          panel_role?: PanelRole;
           name_public?: boolean;
-        }>;
+        };
         Relationships: [];
       };
       submission_tags: {
@@ -205,12 +205,12 @@ export type Database = {
           tag_category: TagCategory;
           tag_value: string;
         };
-        Update: Partial<{
+        Update: {
           tag_record?: string;
-          submission_id: string;
-          tag_category: TagCategory;
-          tag_value: string;
-        }>;
+          submission_id?: string;
+          tag_category?: TagCategory;
+          tag_value?: string;
+        };
         Relationships: [];
       };
       review_actions: {
@@ -224,15 +224,15 @@ export type Database = {
           review_notes?: string | null;
           created_on?: string;
         };
-        Update: Partial<{
+        Update: {
           action_record?: string;
-          submission_id: string;
+          submission_id?: string;
           reviewer_id?: string | null;
-          review_stage: ReviewStage;
-          decision_type: DecisionType;
+          review_stage?: ReviewStage;
+          decision_type?: DecisionType;
           review_notes?: string | null;
           created_on?: string;
-        }>;
+        };
         Relationships: [];
       };
     };
