@@ -17,7 +17,7 @@ export default function Navbar() {
   ];
 
   const adricLabs = [
-    { name: 'BioL - Bioinformatics Lab', code: 'BioL', href: '/discovery/results?lab=BioL' },
+    { name: 'BioL - Bioinformatics Lab', code: 'BIOL', href: '/discovery/results?lab=BIOL' },
     { name: 'CAR - Automation Research', code: 'CAR', href: '/discovery/results?lab=CAR' },
     { name: 'CITE4D - ICT for Development', code: 'CITE4D', href: '/discovery/results?lab=CITE4D' },
     { name: 'CeLT - Language Technologies', code: 'CeLT', href: '/discovery/results?lab=CeLT' },
@@ -125,7 +125,7 @@ export default function Navbar() {
             onMouseLeave={() => setAccountOpen(false)}
           >
             <Link
-              href="/common/sign_in"
+              href="/common/sign-in"
               className="flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-dlsu-green py-2 transition rounded-none"
             >
               <User className="w-4 h-4 text-slate-400" />
@@ -137,14 +137,14 @@ export default function Navbar() {
               <div className="absolute right-0 top-full pt-1 w-44 z-50 animate-in fade-in-50 slide-in-from-top-2 duration-150">
                 <div className="bg-white rounded-none shadow-lg border border-slate-200 p-3 space-y-1">
                   <Link
-                    href="/common/sign_in"
+                    href="/common/sign-in"
                     onClick={() => setAccountOpen(false)}
                     className="block px-2 py-1.5 text-xs text-slate-700 hover:text-dlsu-green hover:underline hover:decoration-dlsu-green hover:underline-offset-4 font-medium transition"
                   >
                     Sign In
                   </Link>
                   <Link
-                    href="/common/sign_up"
+                    href="/common/sign-up"
                     onClick={() => setAccountOpen(false)}
                     className="block px-2 py-1.5 text-xs text-slate-700 hover:text-dlsu-green hover:underline hover:decoration-dlsu-green hover:underline-offset-4 font-medium transition"
                   >

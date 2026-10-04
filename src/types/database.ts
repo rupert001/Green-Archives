@@ -56,6 +56,24 @@ export interface Submission {
   updated_on: string;
 }
 
+export interface PublicationItem {
+  submission_id: string;
+  student_id: string;
+  author_name: string;
+  work_title: string;
+  abstract_text: string;
+  discipline: DisciplineType | string;
+  adric_lab?: AdricLab | string | null;
+  home_dept: DepartmentType | string;
+  degree_name: string;
+  release_type: ReleaseType;
+  embargo_span: EmbargoSpan;
+  ip_covered: boolean;
+  review_state: ReviewState;
+  created_on: string;
+  year: number;
+}
+
 export interface SubmissionFile {
   file_record: string;
   submission_id: string;

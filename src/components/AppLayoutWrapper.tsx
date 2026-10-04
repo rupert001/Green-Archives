@@ -10,7 +10,7 @@ export default function AppLayoutWrapper({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const isAuthPage = pathname === '/common/sign_in' || pathname === '/common/sign_up';
+  const isAuthPage = pathname === '/common/sign-in' || pathname === '/common/sign-up';
 
   if (isAuthPage) {
     return (

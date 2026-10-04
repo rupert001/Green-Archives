@@ -2,11 +2,11 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, Lock, Mail, User, AlertCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Lock, Mail, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { signUpAction } from '@/actions/authentication';
+import { signInAction } from '@/actions/authentication';
 
-export default function SignUpPage() {
+export default function SignInPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -17,7 +17,7 @@ export default function SignUpPage() {
 
     const formData = new FormData(e.currentTarget);
     try {
-      const res = await signUpAction(formData);
+      const res = await signInAction(formData);
       if (res && !res.success && res.error) {
         setErrorMsg(res.error);
       }
@@ -61,10 +61,10 @@ export default function SignUpPage() {
             </span>
           </div>
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-            Create Account
+            Sign In
           </h1>
           <p className="text-xs text-slate-500 leading-relaxed">
-            Register with your DLSU email to submit and access research.
+            Enter your DLSU credentials to access the repository.
           </p>
         </div>
 
@@ -78,30 +78,6 @@ export default function SignUpPage() {
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Full Name */}
-          <div className="space-y-1.5">
-            <label
-              htmlFor="full_name"
-              className="block text-xs font-semibold text-slate-700 uppercase tracking-wider"
-            >
-              Full Name
-            </label>
-            <div className="flex h-10 items-stretch border border-slate-300 bg-white focus-within:border-slate-900 transition rounded-none">
-              <div className="flex items-center pl-3 pr-2 text-slate-400">
-                <User className="w-3.5 h-3.5" />
-              </div>
-              <input
-                id="full_name"
-                name="full_name"
-                type="text"
-                required
-                placeholder="Firstname Lastname"
-                className="flex-1 bg-transparent text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none px-2 rounded-none"
-              />
-            </div>
-          </div>
-
-          {/* Email */}
           <div className="space-y-1.5">
             <label
               htmlFor="email"
@@ -124,7 +100,6 @@ export default function SignUpPage() {
             </div>
           </div>
 
-          {/* Password */}
           <div className="space-y-1.5">
             <label
               htmlFor="password"
@@ -141,31 +116,30 @@ export default function SignUpPage() {
                 name="password"
                 type="password"
                 required
-                placeholder="Create password"
+                placeholder="••••••••"
                 className="flex-1 bg-transparent text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none px-2 rounded-none"
               />
             </div>
           </div>
 
-          {/* Submit Button */}
           <Button
             type="submit"
             disabled={loading}
-            className="w-full bg-dlsu-green hover:bg-dlsu-dark text-white font-semibold text-xs py-2.5 rounded-none shadow-sm flex items-center justify-center gap-1.5 transition mt-3"
+            className="w-full bg-dlsu-green hover:bg-dlsu-dark text-white font-semibold text-xs py-2.5 rounded-none shadow-sm flex items-center justify-center gap-1.5 transition mt-2"
           >
-            <span>{loading ? 'Creating...' : 'Create Account'}</span>
+            <span>{loading ? 'Verifying...' : 'Sign In'}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Button>
         </form>
 
-        {/* Footer Navigation */}
+        {/* Footer Link */}
         <div className="pt-4 border-t border-slate-200 text-center text-xs text-slate-600">
-          <span>Already have an account? </span>
+          <span>Need an account? </span>
           <Link
-            href="/common/sign_in"
+            href="/common/sign-up"
             className="text-dlsu-green font-semibold hover:underline hover:decoration-dlsu-green hover:underline-offset-4 transition ml-1"
           >
-            Sign in
+            Create account
           </Link>
         </div>
       </div>

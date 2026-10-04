@@ -115,5 +115,5 @@ export async function signOutAction(): Promise<void> {
   const supabase = await createClient();
   await supabase.auth.signOut();
   revalidatePath('/', 'layout');
-  redirect('/common/sign_in');
+  redirect('/common/sign-in');
 }
