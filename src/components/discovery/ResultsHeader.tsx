@@ -19,6 +19,11 @@ export default function ResultsHeader({
   const searchParams = useSearchParams();
 
   const currentQ = searchParams.get('q') || '';
+  const currentCollections = (searchParams.get('collection') || '')
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+
   const currentDepts = (searchParams.get('dept') || '')
     .split(',')
     .map((s) => s.trim().toUpperCase())
@@ -29,9 +34,15 @@ export default function ResultsHeader({
     .map((s) => s.trim().toUpperCase())
     .filter(Boolean);
 
-  // Disciplines contain commas (e.g. 'Artificial Intelligence, Robotics')
-  // Use getAll to preserve the entire name without splitting!
-  const currentDisciplines = searchParams.getAll('discipline').filter(Boolean);
+  const currentDisciplines = Array.from(
+    new Set(
+      searchParams
+        .getAll('discipline')
+        .flatMap((d) => d.split(','))
+        .map((s) => s.trim())
+        .filter(Boolean)
+    )
+  );
 
   const currentStartYear = searchParams.get('startYear') || '';
   const currentEndYear = searchParams.get('endYear') || '';
@@ -51,6 +62,7 @@ export default function ResultsHeader({
 
   const hasActiveFilters = Boolean(
     currentQ ||
+      currentCollections.length > 0 ||
       currentDepts.length > 0 ||
       currentLabs.length > 0 ||
       currentDisciplines.length > 0 ||
@@ -90,7 +102,11 @@ export default function ResultsHeader({
 
   const removeSpecificDiscipline = (disc: string) => {
     const params = new URLSearchParams(searchParams.toString());
-    const current = params.getAll('discipline');
+    const current = params
+      .getAll('discipline')
+      .flatMap((d) => d.split(','))
+      .map((s) => s.trim())
+      .filter(Boolean);
     params.delete('discipline');
     current
       .filter((d) => d.toLowerCase() !== disc.toLowerCase())
@@ -182,6 +198,35 @@ export default function ResultsHeader({
               </button>
             </span>
           )}
+
+          {/* Collection Multi-Pills */}
+          {currentCollections.map((col) => {
+            const labelMap: Record<string, string> = {
+              etdb: "ETDB - Bachelor's Theses",
+              etdm: "ETDM - Master's Theses",
+              etdd: 'ETDD - PhD Dissertations',
+              bachelors: "ETDB - Bachelor's Theses",
+              masters: "ETDM - Master's Theses",
+              dissertations: 'ETDD - PhD Dissertations',
+            };
+            return (
+              <span
+                key={col}
+                className="inline-flex items-center gap-1.5 bg-slate-100 border border-slate-300 px-2.5 py-1 text-xs text-slate-800 rounded-none"
+              >
+                <span className="text-slate-500">Collection:</span>
+                <span className="font-semibold">{labelMap[col] || col}</span>
+                <button
+                  type="button"
+                  onClick={() => removeSpecificMultiFilter('collection', col)}
+                  className="hover:text-red-600 transition ml-1"
+                  aria-label={`Remove collection ${col} filter`}
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            );
+          })}
 
           {/* Department Multi-Pills */}
           {currentDepts.map((dept) => (

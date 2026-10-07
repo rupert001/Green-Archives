@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
-import { PublicationItem } from '@/types/database';
+import { PublicationItem, getCollectionLevel } from '@/types/database';
 import ResultsHeader from '@/components/discovery/ResultsHeader';
 import FacetSidebar from '@/components/discovery/FacetSidebar';
 import PublicationCard from '@/components/discovery/PublicationCard';
@@ -9,6 +9,7 @@ import { ChevronRight } from 'lucide-react';
 interface ResultsPageProps {
   searchParams: Promise<{
     q?: string;
+    collection?: string | string[];
     dept?: string | string[];
     lab?: string | string[];
     discipline?: string | string[];
@@ -22,6 +23,23 @@ export default async function DiscoveryResultsPage({ searchParams }: ResultsPage
   const resolvedParams = await searchParams;
 
   const queryQ = (resolvedParams.q || '').trim();
+
+  const rawCollection = resolvedParams.collection;
+  const selectedCollections: string[] = (
+    Array.isArray(rawCollection)
+      ? rawCollection.flatMap((s) => s.split(','))
+      : typeof rawCollection === 'string'
+      ? rawCollection.split(',')
+      : []
+  )
+    .map((s) => {
+      const c = s.trim().toLowerCase();
+      if (c === 'bachelors') return 'etdb';
+      if (c === 'masters') return 'etdm';
+      if (c === 'dissertations') return 'etdd';
+      return c;
+    })
+    .filter(Boolean);
 
   const rawDept = resolvedParams.dept;
   const selectedDepts: string[] = (
@@ -41,14 +59,14 @@ export default async function DiscoveryResultsPage({ searchParams }: ResultsPage
       : []
   ).map((s) => s.trim().toUpperCase()).filter(Boolean);
 
-  // Disciplines contain commas in their names (e.g. 'Artificial Intelligence, Robotics').
-  // Do NOT split on comma — preserve the full discipline string!
   const rawDiscipline = resolvedParams.discipline;
-  const selectedDisciplines: string[] = Array.isArray(rawDiscipline)
-    ? rawDiscipline.map((s) => s.trim().toLowerCase()).filter(Boolean)
-    : typeof rawDiscipline === 'string' && rawDiscipline.trim()
-    ? [rawDiscipline.trim().toLowerCase()]
-    : [];
+  const selectedDisciplines: string[] = (
+    Array.isArray(rawDiscipline)
+      ? rawDiscipline.flatMap((s) => s.split(','))
+      : typeof rawDiscipline === 'string'
+      ? rawDiscipline.split(',')
+      : []
+  ).map((s) => s.trim().toLowerCase()).filter(Boolean);
 
   const queryStartYear = resolvedParams.startYear ? parseInt(resolvedParams.startYear, 10) : undefined;
   const queryEndYear = resolvedParams.endYear ? parseInt(resolvedParams.endYear, 10) : undefined;
@@ -96,6 +114,7 @@ export default async function DiscoveryResultsPage({ searchParams }: ResultsPage
           adric_lab: row.adric_lab,
           home_dept: userObj?.home_dept || 'ST',
           degree_name: row.degree_name,
+          collection_level: getCollectionLevel(row.degree_name),
           release_type: row.release_type,
           embargo_span: row.embargo_span,
           ip_covered: row.ip_covered,
@@ -119,6 +138,14 @@ export default async function DiscoveryResultsPage({ searchParams }: ResultsPage
       const matchAbstract = item.abstract_text.toLowerCase().includes(qLower);
       const matchAuthor = item.author_name.toLowerCase().includes(qLower);
       if (!matchTitle && !matchAbstract && !matchAuthor) {
+        return false;
+      }
+    }
+
+    // Collection filter (matches ANY selected collection)
+    if (selectedCollections.length > 0) {
+      const itemCol = item.collection_level || getCollectionLevel(item.degree_name);
+      if (!selectedCollections.includes(itemCol)) {
         return false;
       }
     }

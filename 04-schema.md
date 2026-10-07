@@ -66,14 +66,14 @@
 ## Enums Reference
 
 ### discipline
-- Artificial Intelligence, Robotics
-- Information, Network Security
-- Databases, Information Systems
-- Visual Graphics, User Interface
-- Numerical Analysis, Computation
-- Systems, Network Architecture
-- Software Design, Code Compilers
-- Theoretical Models, Algorithms
+- Artificial Intelligence and Robotics
+- Information and Network Security
+- Databases and Information Systems
+- Visual Graphics and User Interface
+- Numerical Analysis and Computation
+- Systems and Network Architecture
+- Software Design and Code Compilers
+- Theoretical Models and Algorithms
 
 ### adric_lab (optional)
 - BIOL — Bioinformatics & Data Analysis Lab
@@ -86,4 +86,9 @@
 - GAME — Graphics, Animation, Media, Entertainment
 - HXIL — Human Experience & Interaction Lab
 - TE3D — Technology, Educ., Ent., Empathy, Design
+
+### collection_series
+- ETDB — Bachelor's Theses
+- ETDM — Master's Theses
+- ETDD — PhD Dissertations
 

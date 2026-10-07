@@ -10,14 +10,33 @@ export type ReviewStage = 'validation' | 'compliance' | 'scope';
 export type DecisionType = 'pass' | 'fail' | 'accept' | 'reject';
 
 export type DisciplineType =
-  | 'Artificial Intelligence, Robotics'
-  | 'Information, Network Security'
-  | 'Databases, Information Systems'
-  | 'Visual Graphics, User Interface'
-  | 'Numerical Analysis, Computation'
-  | 'Systems, Network Architecture'
-  | 'Software Design, Code Compilers'
-  | 'Theoretical Models, Algorithms';
+  | 'Artificial Intelligence and Robotics'
+  | 'Information and Network Security'
+  | 'Databases and Information Systems'
+  | 'Visual Graphics and User Interface'
+  | 'Numerical Analysis and Computation'
+  | 'Systems and Network Architecture'
+  | 'Software Design and Code Compilers'
+  | 'Theoretical Models and Algorithms';
+
+export type CollectionType = 'etdb' | 'etdm' | 'etdd' | 'bachelors' | 'masters' | 'dissertations';
+
+export function getCollectionLevel(degreeName: string): 'etdb' | 'etdm' | 'etdd' {
+  const lower = (degreeName || '').toLowerCase();
+  if (lower.includes('doctor') || lower.includes('phd') || lower.includes('dissertation')) {
+    return 'etdd';
+  }
+  if (
+    lower.includes('master') ||
+    lower.includes('mscs') ||
+    lower.includes('msit') ||
+    lower.includes('m.s.') ||
+    lower.includes('m.sc')
+  ) {
+    return 'etdm';
+  }
+  return 'etdb';
+}
 
 export type AdricLab =
   | 'BIOL'
@@ -72,6 +91,7 @@ export interface PublicationItem {
   review_state: ReviewState;
   created_on: string;
   year: number;
+  collection_level?: CollectionType;
 }
 
 export interface SubmissionFile {

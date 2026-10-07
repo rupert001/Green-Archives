@@ -6,19 +6,32 @@ import { ChevronDown, ChevronRight, Check, Calendar } from 'lucide-react';
 import { PublicationItem } from '@/types/database';
 
 interface FacetSidebarProps {
-  allPublications: PublicationItem[];
+  allPublications?: PublicationItem[];
 }
 
-export default function FacetSidebar({ allPublications }: FacetSidebarProps) {
+export default function FacetSidebar({ allPublications = [] }: FacetSidebarProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
 
+  const [collectionOpen, setCollectionOpen] = useState(true);
   const [deptOpen, setDeptOpen] = useState(true);
   const [labOpen, setLabOpen] = useState(true);
   const [disciplineOpen, setDisciplineOpen] = useState(true);
   const [dateOpen, setDateOpen] = useState(true);
 
-  // Multi-select parse for departments, labs, and disciplines
+  // Multi-select parse for collections, departments, labs, and disciplines
+  const rawCollections = (searchParams.get('collection') || '')
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+
+  const selectedCollections = rawCollections.map((c) => {
+    if (c === 'bachelors') return 'etdb';
+    if (c === 'masters') return 'etdm';
+    if (c === 'dissertations') return 'etdd';
+    return c;
+  });
+
   const selectedDepts = (searchParams.get('dept') || '')
     .split(',')
     .map((s) => s.trim().toUpperCase())
@@ -29,9 +42,11 @@ export default function FacetSidebar({ allPublications }: FacetSidebarProps) {
     .map((s) => s.trim().toUpperCase())
     .filter(Boolean);
 
-  // Disciplines contain commas in their names (e.g. 'Artificial Intelligence, Robotics').
-  // Use getAll to keep the full string intact without comma splitting!
-  const selectedDisciplines = searchParams.getAll('discipline').filter(Boolean);
+  const selectedDisciplines = searchParams
+    .getAll('discipline')
+    .flatMap((d) => d.split(','))
+    .map((s) => s.trim())
+    .filter(Boolean);
 
   const currentStartYear = searchParams.get('startYear') || '';
   const currentEndYear = searchParams.get('endYear') || '';
@@ -81,7 +96,11 @@ export default function FacetSidebar({ allPublications }: FacetSidebarProps) {
 
   const handleToggleDiscipline = (disc: string) => {
     const params = new URLSearchParams(searchParams.toString());
-    const current = params.getAll('discipline');
+    const current = params
+      .getAll('discipline')
+      .flatMap((d) => d.split(','))
+      .map((s) => s.trim())
+      .filter(Boolean);
     const isPresent = current.some((d) => d.toLowerCase() === disc.toLowerCase());
 
     params.delete('discipline');
@@ -145,6 +164,12 @@ export default function FacetSidebar({ allPublications }: FacetSidebarProps) {
   };
 
   // Facet options
+  const collectionList = [
+    { code: 'etdb', label: "ETDB - Bachelor's Theses" },
+    { code: 'etdm', label: "ETDM - Master's Theses" },
+    { code: 'etdd', label: 'ETDD - PhD Dissertations' },
+  ];
+
   const deptList = [
     { code: 'CT', label: 'Computer Technology' },
     { code: 'IT', label: 'Information Technology' },
@@ -165,37 +190,24 @@ export default function FacetSidebar({ allPublications }: FacetSidebarProps) {
   ];
 
   const disciplineList = [
-    'Artificial Intelligence, Robotics',
-    'Information, Network Security',
-    'Databases, Information Systems',
-    'Visual Graphics, User Interface',
-    'Numerical Analysis, Computation',
-    'Systems, Network Architecture',
-    'Software Design, Code Compilers',
-    'Theoretical Models, Algorithms',
+    'Artificial Intelligence and Robotics',
+    'Information and Network Security',
+    'Databases and Information Systems',
+    'Visual Graphics and User Interface',
+    'Numerical Analysis and Computation',
+    'Systems and Network Architecture',
+    'Software Design and Code Compilers',
+    'Theoretical Models and Algorithms',
   ];
 
-  // 5-Year Predefined Ranges starting from 2000s
-  const fiveYearRanges = [
-    { start: 2025, end: 2029, label: '2025 - 2029' },
-    { start: 2020, end: 2024, label: '2020 - 2024' },
-    { start: 2015, end: 2019, label: '2015 - 2019' },
-    { start: 2010, end: 2014, label: '2010 - 2014' },
-    { start: 2005, end: 2009, label: '2005 - 2009' },
-    { start: 2000, end: 2004, label: '2000 - 2004' },
+  // Predefined recency ranges (with descriptive labels and numerical bounds)
+  const dateRanges = [
+    { start: 2025, end: 2026, text: 'Within last year', range: '2025 - 2026' },
+    { start: 2023, end: 2026, text: 'Last 03 years', range: '2023 - 2026' },
+    { start: 2021, end: 2026, text: 'Last 05 years', range: '2021 - 2026' },
+    { start: 2016, end: 2026, text: 'Last 10 years', range: '2016 - 2026' },
+    { start: 2000, end: 2026, text: 'Across all years', range: '2000 - 2026' },
   ];
-
-  const getDeptCount = (code: string) =>
-    allPublications.filter((p) => p.home_dept === code).length;
-
-  const getLabCount = (code: string) =>
-    allPublications.filter((p) => p.adric_lab === code).length;
-
-  const getDisciplineCount = (name: string) =>
-    allPublications.filter((p) => p.discipline === name).length;
-
-  const getRangeCount = (start: number, end: number) =>
-    allPublications.filter((p) => p.year >= start && p.year <= end).length;
 
   // Slider percentage calculations for track highlight
   const sliderStartNum = parseInt(startInput, 10) || MIN_YEAR;
@@ -204,13 +216,58 @@ export default function FacetSidebar({ allPublications }: FacetSidebarProps) {
   const rightPercent = Math.max(0, Math.min(100, ((MAX_YEAR - sliderEndNum) / (MAX_YEAR - MIN_YEAR)) * 100));
 
   return (
-    <aside className="w-full lg:w-64 space-y-4 shrink-0">
+    <aside className="w-full lg:w-72 space-y-4 shrink-0">
       <div className="border border-slate-200 bg-white p-4">
         <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wider pb-3 border-b border-slate-200">
           Filter By Facet
         </h2>
 
-        {/* 1. Academic Department (Multi-Select) */}
+        {/* 1. Collections (Multi-Select) */}
+        <div className="py-3 border-b border-slate-200">
+          <button
+            type="button"
+            onClick={() => setCollectionOpen(!collectionOpen)}
+            className="w-full flex items-center justify-between text-xs font-bold text-slate-800 hover:text-dlsu-green transition text-left"
+          >
+            <span>Collections</span>
+            {collectionOpen ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
+          </button>
+
+          {collectionOpen && (
+            <div className="mt-2.5 space-y-1.5">
+              {collectionList.map((col) => {
+                const isSelected = selectedCollections.includes(col.code);
+                return (
+                  <button
+                    key={col.code}
+                    type="button"
+                    onClick={() => handleToggleMultiFilter('collection', col.code)}
+                    className={`w-full flex items-start text-[11.5px] py-1 px-1.5 transition text-left rounded-none group ${
+                      isSelected
+                        ? 'bg-dlsu-green/10 text-dlsu-green font-semibold'
+                        : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                    }`}
+                  >
+                    <span className="flex items-start gap-2 min-w-0">
+                      <span
+                        className={`w-3.5 h-3.5 border flex items-center justify-center shrink-0 mt-0.5 rounded-none transition ${
+                          isSelected
+                            ? 'bg-dlsu-green border-dlsu-green text-white'
+                            : 'border-slate-300 bg-white group-hover:border-slate-400'
+                        }`}
+                      >
+                        {isSelected && <Check className="w-2.5 h-2.5 stroke-[3]" />}
+                      </span>
+                      <span className="leading-snug">{col.label}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* 2. Academic Department (Multi-Select) */}
         <div className="py-3 border-b border-slate-200">
           <button
             type="button"
@@ -224,22 +281,21 @@ export default function FacetSidebar({ allPublications }: FacetSidebarProps) {
           {deptOpen && (
             <div className="mt-2.5 space-y-1.5">
               {deptList.map((dept) => {
-                const count = getDeptCount(dept.code);
                 const isSelected = selectedDepts.includes(dept.code);
                 return (
                   <button
                     key={dept.code}
                     type="button"
                     onClick={() => handleToggleMultiFilter('dept', dept.code)}
-                    className={`w-full flex items-center justify-between text-xs py-1 px-1.5 transition text-left rounded-none group ${
+                    className={`w-full flex items-start text-[11.5px] py-1 px-1.5 transition text-left rounded-none group ${
                       isSelected
                         ? 'bg-dlsu-green/10 text-dlsu-green font-semibold'
                         : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                     }`}
                   >
-                    <span className="flex items-center gap-2 truncate">
+                    <span className="flex items-start gap-2 min-w-0">
                       <span
-                        className={`w-3.5 h-3.5 border flex items-center justify-center shrink-0 rounded-none transition ${
+                        className={`w-3.5 h-3.5 border flex items-center justify-center shrink-0 mt-0.5 rounded-none transition ${
                           isSelected
                             ? 'bg-dlsu-green border-dlsu-green text-white'
                             : 'border-slate-300 bg-white group-hover:border-slate-400'
@@ -247,10 +303,7 @@ export default function FacetSidebar({ allPublications }: FacetSidebarProps) {
                       >
                         {isSelected && <Check className="w-2.5 h-2.5 stroke-[3]" />}
                       </span>
-                      <span className="truncate">{dept.code} - {dept.label}</span>
-                    </span>
-                    <span className="text-[11px] font-mono text-slate-400 ml-1 shrink-0">
-                      ({count})
+                      <span className="leading-snug">{dept.code} - {dept.label}</span>
                     </span>
                   </button>
                 );
@@ -259,7 +312,7 @@ export default function FacetSidebar({ allPublications }: FacetSidebarProps) {
           )}
         </div>
 
-        {/* 2. AdRIC Laboratory (Multi-Select) */}
+        {/* 3. AdRIC Laboratory (Multi-Select) */}
         <div className="py-3 border-b border-slate-200">
           <button
             type="button"
@@ -273,22 +326,21 @@ export default function FacetSidebar({ allPublications }: FacetSidebarProps) {
           {labOpen && (
             <div className="mt-2 space-y-1">
               {labList.map((lab) => {
-                const count = getLabCount(lab.code);
                 const isSelected = selectedLabs.includes(lab.code);
                 return (
                   <button
                     key={lab.code}
                     type="button"
                     onClick={() => handleToggleMultiFilter('lab', lab.code)}
-                    className={`w-full flex items-center justify-between text-xs py-1 px-1.5 transition text-left rounded-none group ${
+                    className={`w-full flex items-start text-[11.5px] py-1 px-1.5 transition text-left rounded-none group ${
                       isSelected
                         ? 'bg-dlsu-green/10 text-dlsu-green font-semibold'
                         : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                     }`}
                   >
-                    <span className="flex items-center gap-2 truncate">
+                    <span className="flex items-start gap-2 min-w-0">
                       <span
-                        className={`w-3.5 h-3.5 border flex items-center justify-center shrink-0 rounded-none transition ${
+                        className={`w-3.5 h-3.5 border flex items-center justify-center shrink-0 mt-0.5 rounded-none transition ${
                           isSelected
                             ? 'bg-dlsu-green border-dlsu-green text-white'
                             : 'border-slate-300 bg-white group-hover:border-slate-400'
@@ -296,10 +348,7 @@ export default function FacetSidebar({ allPublications }: FacetSidebarProps) {
                       >
                         {isSelected && <Check className="w-2.5 h-2.5 stroke-[3]" />}
                       </span>
-                      <span className="truncate">{lab.label}</span>
-                    </span>
-                    <span className="text-[11px] font-mono text-slate-400 ml-1 shrink-0">
-                      ({count})
+                      <span className="leading-snug">{lab.label}</span>
                     </span>
                   </button>
                 );
@@ -308,7 +357,7 @@ export default function FacetSidebar({ allPublications }: FacetSidebarProps) {
           )}
         </div>
 
-        {/* 3. Research Discipline (Multi-Select) */}
+        {/* 4. Research Discipline (Multi-Select) */}
         <div className="py-3 border-b border-slate-200">
           <button
             type="button"
@@ -322,7 +371,6 @@ export default function FacetSidebar({ allPublications }: FacetSidebarProps) {
           {disciplineOpen && (
             <div className="mt-2 space-y-1">
               {disciplineList.map((disc) => {
-                const count = getDisciplineCount(disc);
                 const isSelected = selectedDisciplines.some(
                   (d) => d.toLowerCase() === disc.toLowerCase()
                 );
@@ -331,15 +379,15 @@ export default function FacetSidebar({ allPublications }: FacetSidebarProps) {
                     key={disc}
                     type="button"
                     onClick={() => handleToggleDiscipline(disc)}
-                    className={`w-full flex items-center justify-between text-xs py-1 px-1.5 transition text-left rounded-none group ${
+                    className={`w-full flex items-start text-[11.5px] py-1 px-1.5 transition text-left rounded-none group ${
                       isSelected
                         ? 'bg-dlsu-green/10 text-dlsu-green font-semibold'
                         : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                     }`}
                   >
-                    <span className="flex items-center gap-2 truncate">
+                    <span className="flex items-start gap-2 min-w-0">
                       <span
-                        className={`w-3.5 h-3.5 border flex items-center justify-center shrink-0 rounded-none transition ${
+                        className={`w-3.5 h-3.5 border flex items-center justify-center shrink-0 mt-0.5 rounded-none transition ${
                           isSelected
                             ? 'bg-dlsu-green border-dlsu-green text-white'
                             : 'border-slate-300 bg-white group-hover:border-slate-400'
@@ -347,10 +395,7 @@ export default function FacetSidebar({ allPublications }: FacetSidebarProps) {
                       >
                         {isSelected && <Check className="w-2.5 h-2.5 stroke-[3]" />}
                       </span>
-                      <span className="truncate">{disc}</span>
-                    </span>
-                    <span className="text-[11px] font-mono text-slate-400 ml-1 shrink-0">
-                      ({count})
+                      <span className="leading-snug">{disc}</span>
                     </span>
                   </button>
                 );
@@ -359,7 +404,7 @@ export default function FacetSidebar({ allPublications }: FacetSidebarProps) {
           )}
         </div>
 
-        {/* 4. Date Issued / Year (Minimal DSpace Slider & Ranges) */}
+        {/* 5. Date Issued / Year (Minimal DSpace Slider & Ranges) */}
         <div className="pt-3">
           <button
             type="button"
@@ -470,34 +515,33 @@ export default function FacetSidebar({ allPublications }: FacetSidebarProps) {
                 </div>
               </div>
 
-              {/* 5-Year Predefined Ranges */}
+              {/* Predefined Date Ranges */}
               <div className="pt-2 border-t border-slate-100 space-y-1">
                 <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
-                  5-Year Intervals
+                  Date Ranges
                 </span>
-                {fiveYearRanges.map((range) => {
-                  const count = getRangeCount(range.start, range.end);
+                {dateRanges.map((range) => {
                   const isSelected =
                     currentStartYear === String(range.start) &&
                     currentEndYear === String(range.end);
 
                   return (
                     <button
-                      key={range.label}
+                      key={range.range}
                       type="button"
                       onClick={() => handleSelectQuickRange(range.start, range.end)}
-                      className={`w-full flex items-center justify-between text-xs py-1 px-1.5 transition text-left rounded-none ${
+                      className={`w-full flex items-center text-xs py-1 px-1.5 transition text-left rounded-none ${
                         isSelected
                           ? 'bg-dlsu-green/10 text-dlsu-green font-semibold'
                           : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                       }`}
                     >
-                      <span className="flex items-center gap-1.5">
+                      <span className="flex items-center gap-1.5 shrink-0">
                         {isSelected && <Check className="w-3 h-3 shrink-0" />}
-                        <span className="font-mono text-xs">{range.label}</span>
+                        <span>{range.text}</span>
                       </span>
-                      <span className="text-[11px] font-mono text-slate-400">
-                        ({count})
+                      <span className="font-mono text-[11px] text-slate-400 shrink-0 ml-2">
+                        ({range.range})
                       </span>
                     </button>
                   );

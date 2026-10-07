@@ -1,12 +1,13 @@
 -- ==============================================================================
--- THE GREEN ARCHIVES — Complete Database Initialization & RLS Script
+-- THE GREEN ARCHIVES — Complete Database Schema & Migration Script
 -- ==============================================================================
 
 -- Enable UUID extension
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
 -- ------------------------------------------------------------------------------
--- 1. ENUM TYPES
+-- 1. ENUM TYPES & SAFE IN-PLACE MIGRATIONS
 -- ------------------------------------------------------------------------------
 
 -- User Roles
@@ -16,8 +17,9 @@ EXCEPTION
   WHEN duplicate_object THEN null;
 END $$;
 
--- Ensure 'assistant' exists if user_role was previously created
 ALTER TYPE public.user_role ADD VALUE IF NOT EXISTS 'assistant';
+ALTER TYPE public.user_role ADD VALUE IF NOT EXISTS 'staff';
+ALTER TYPE public.user_role ADD VALUE IF NOT EXISTS 'faculty';
 
 -- Academic Departments
 DO $$ BEGIN
@@ -82,23 +84,80 @@ EXCEPTION
   WHEN duplicate_object THEN null;
 END $$;
 
--- Research Disciplines (8 Enums)
+-- Research Disciplines (8 Academic Disciplines)
 DO $$ BEGIN
   CREATE TYPE public.discipline_enum AS ENUM (
-    'Artificial Intelligence, Robotics',
-    'Information, Network Security',
-    'Databases, Information Systems',
-    'Visual Graphics, User Interface',
-    'Numerical Analysis, Computation',
-    'Systems, Network Architecture',
-    'Software Design, Code Compilers',
-    'Theoretical Models, Algorithms'
+    'Artificial Intelligence and Robotics',
+    'Information and Network Security',
+    'Databases and Information Systems',
+    'Visual Graphics and User Interface',
+    'Numerical Analysis and Computation',
+    'Systems and Network Architecture',
+    'Software Design and Code Compilers',
+    'Theoretical Models and Algorithms'
   );
 EXCEPTION
   WHEN duplicate_object THEN null;
 END $$;
 
--- AdRIC Laboratories (10 Enums)
+-- In-place rename for databases that already have legacy discipline labels with commas
+DO $$ BEGIN
+  ALTER TYPE public.discipline_enum RENAME VALUE 'Artificial Intelligence, Robotics' TO 'Artificial Intelligence and Robotics';
+EXCEPTION
+  WHEN undefined_object THEN null;
+  WHEN invalid_parameter_value THEN null;
+END $$;
+
+DO $$ BEGIN
+  ALTER TYPE public.discipline_enum RENAME VALUE 'Information, Network Security' TO 'Information and Network Security';
+EXCEPTION
+  WHEN undefined_object THEN null;
+  WHEN invalid_parameter_value THEN null;
+END $$;
+
+DO $$ BEGIN
+  ALTER TYPE public.discipline_enum RENAME VALUE 'Databases, Information Systems' TO 'Databases and Information Systems';
+EXCEPTION
+  WHEN undefined_object THEN null;
+  WHEN invalid_parameter_value THEN null;
+END $$;
+
+DO $$ BEGIN
+  ALTER TYPE public.discipline_enum RENAME VALUE 'Visual Graphics, User Interface' TO 'Visual Graphics and User Interface';
+EXCEPTION
+  WHEN undefined_object THEN null;
+  WHEN invalid_parameter_value THEN null;
+END $$;
+
+DO $$ BEGIN
+  ALTER TYPE public.discipline_enum RENAME VALUE 'Numerical Analysis, Computation' TO 'Numerical Analysis and Computation';
+EXCEPTION
+  WHEN undefined_object THEN null;
+  WHEN invalid_parameter_value THEN null;
+END $$;
+
+DO $$ BEGIN
+  ALTER TYPE public.discipline_enum RENAME VALUE 'Systems, Network Architecture' TO 'Systems and Network Architecture';
+EXCEPTION
+  WHEN undefined_object THEN null;
+  WHEN invalid_parameter_value THEN null;
+END $$;
+
+DO $$ BEGIN
+  ALTER TYPE public.discipline_enum RENAME VALUE 'Software Design, Code Compilers' TO 'Software Design and Code Compilers';
+EXCEPTION
+  WHEN undefined_object THEN null;
+  WHEN invalid_parameter_value THEN null;
+END $$;
+
+DO $$ BEGIN
+  ALTER TYPE public.discipline_enum RENAME VALUE 'Theoretical Models, Algorithms' TO 'Theoretical Models and Algorithms';
+EXCEPTION
+  WHEN undefined_object THEN null;
+  WHEN invalid_parameter_value THEN null;
+END $$;
+
+-- AdRIC Laboratories (10 Research Labs)
 DO $$ BEGIN
   CREATE TYPE public.adric_lab_enum AS ENUM (
     'BIOL',
@@ -111,6 +170,17 @@ DO $$ BEGIN
     'GAME',
     'HXIL',
     'TE3D'
+  );
+EXCEPTION
+  WHEN duplicate_object THEN null;
+END $$;
+
+-- Collection Series (Institutional Theses & Dissertations)
+DO $$ BEGIN
+  CREATE TYPE public.collection_series_enum AS ENUM (
+    'ETDB', -- Bachelor's Theses
+    'ETDM', -- Master's Theses
+    'ETDD'  -- PhD Dissertations
   );
 EXCEPTION
   WHEN duplicate_object THEN null;
@@ -138,6 +208,7 @@ CREATE TABLE IF NOT EXISTS public.submissions (
     abstract_text TEXT NOT NULL,
     discipline public.discipline_enum NOT NULL,
     adric_lab public.adric_lab_enum DEFAULT NULL,
+    collection_series public.collection_series_enum NOT NULL DEFAULT 'ETDB',
     degree_name TEXT NOT NULL,
     release_type public.release_type_enum NOT NULL DEFAULT 'immediate',
     embargo_span public.embargo_span_enum NOT NULL DEFAULT 'none',
@@ -147,8 +218,9 @@ CREATE TABLE IF NOT EXISTS public.submissions (
     updated_on TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- Ensure adric_lab column exists if table was previously created
+-- Ensure newly added columns exist if public.submissions already existed
 ALTER TABLE public.submissions ADD COLUMN IF NOT EXISTS adric_lab public.adric_lab_enum DEFAULT NULL;
+ALTER TABLE public.submissions ADD COLUMN IF NOT EXISTS collection_series public.collection_series_enum DEFAULT 'ETDB';
 
 -- Submission Files Table
 CREATE TABLE IF NOT EXISTS public.submission_files (

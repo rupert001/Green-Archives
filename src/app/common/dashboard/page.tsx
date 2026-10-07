@@ -25,14 +25,14 @@ export default function DashboardPage() {
   ];
 
   const disciplines = [
-    'Artificial Intelligence, Robotics',
-    'Information, Network Security',
-    'Databases, Information Systems',
-    'Visual Graphics, User Interface',
-    'Numerical Analysis, Computation',
-    'Systems, Network Architecture',
-    'Software Design, Code Compilers',
-    'Theoretical Models, Algorithms',
+    'Artificial Intelligence and Robotics',
+    'Information and Network Security',
+    'Databases and Information Systems',
+    'Visual Graphics and User Interface',
+    'Numerical Analysis and Computation',
+    'Systems and Network Architecture',
+    'Software Design and Code Compilers',
+    'Theoretical Models and Algorithms',
   ];
 
   return (
