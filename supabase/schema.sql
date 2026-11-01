@@ -200,27 +200,32 @@ CREATE TABLE IF NOT EXISTS public.users (
     created_on TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- Ensure home_dept is nullable for college-wide staff and administrators
+ALTER TABLE public.users ALTER COLUMN home_dept DROP NOT NULL;
+
 -- Submissions Table
 CREATE TABLE IF NOT EXISTS public.submissions (
     submission_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     student_id UUID NOT NULL REFERENCES public.users(account_id) ON DELETE RESTRICT,
     work_title TEXT NOT NULL,
+    author_name TEXT,
+    adviser_name TEXT,
+    panel_chair TEXT,
+    panel_members TEXT,
+    keywords TEXT,
     abstract_text TEXT NOT NULL,
     discipline public.discipline_enum NOT NULL,
     adric_lab public.adric_lab_enum DEFAULT NULL,
     collection_series public.collection_series_enum NOT NULL DEFAULT 'ETDB',
     degree_name TEXT NOT NULL,
     release_type public.release_type_enum NOT NULL DEFAULT 'immediate',
+    embargo_date TEXT,
     embargo_span public.embargo_span_enum NOT NULL DEFAULT 'none',
     ip_covered BOOLEAN NOT NULL DEFAULT FALSE,
     review_state public.review_state_enum NOT NULL DEFAULT 'draft',
     created_on TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_on TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-
--- Ensure newly added columns exist if public.submissions already existed
-ALTER TABLE public.submissions ADD COLUMN IF NOT EXISTS adric_lab public.adric_lab_enum DEFAULT NULL;
-ALTER TABLE public.submissions ADD COLUMN IF NOT EXISTS collection_series public.collection_series_enum DEFAULT 'ETDB';
 
 -- Submission Files Table
 CREATE TABLE IF NOT EXISTS public.submission_files (

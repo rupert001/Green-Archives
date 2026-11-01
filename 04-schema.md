@@ -3,65 +3,72 @@
 ## users
 
 - account_id — Unique identifier for the account
-- full_name — Full legal name of the account
-- email_address — DLSU-issued email of the account
-- account_role — student / coordinator / admin / assistant / faculty
-- home_dept — IT / CT / ST
-- created_on — Date the account was made
+- full_name — Full legal name of the user
+- email_address — DLSU email address of the account
+- account_role — student / coordinator / admin / assistant / staff / faculty
+- home_dept — IT / CT / ST (null for college-wide staff)
+- created_on — Account creation timestamp
 
 ## submissions
 
-- submission_id — Unique identifier for the submission
+- submission_id — Unique identifier for the publication record
 - student_id — FK → users.account_id
-- work_title — Title of the submitted work
-- abstract_text — Summary of the submitted work
-- discipline — CCS research field enum of the work
-- adric_lab — Optional AdRIC laboratory affiliation
-- degree_name — Degree program of the student
+- work_title — Title of the publication
+- author_name — Semicolon-delimited author roster (supports multiple student co-authors)
+- adviser_name — Primary thesis adviser name
+- panel_chair — Oral defense panel chair name
+- panel_members — Oral defense panel members roster
+- keywords — Subject index terms and topic tags
+- abstract_text — Summary text of the publication
+- discipline — CCS research field enum of the publication
+- adric_lab — AdRIC research center affiliation enum (null for bachelor's theses)
+- collection_series — ETDB / ETDM / ETDD
+- degree_name — Degree program of the student author
 - release_type — immediate / embargoed / storage_only
+- embargo_date — Institutional embargo release date
 - embargo_span — none / 1yr / 2yr / 3yr
-- ip_covered — Whether covered by IP Policy
+- ip_covered — Intellectual property policy coverage status
 - review_state — draft / active / rejected / approved / published
-- created_on — Date the submission was made
-- updated_on — Date the status last changed
+- created_on — Publication record creation date
+- updated_on — Status update timestamp
 
 ## submission_files
 
-- file_record — Unique identifier for the file
+- file_record — Unique identifier for the file record
 - submission_id — FK → submissions.submission_id
 - file_kind — manuscript / approval / consent / poster / watermarked / chapter
-- storage_key — Location of the file in S3
-- file_bytes — Size of the file in bytes
-- chapter_num — Order of the chapter, if it applies
-- start_page — First page of the chapter range
-- close_page — Last page of the chapter range
+- storage_key — Object storage path in bucket
+- file_bytes — File size in bytes
+- chapter_num — Chapter sequence number if applicable
+- start_page — Initial page number of chapter range
+- close_page — Final page number of chapter range
 - uploaded_by — FK → users.account_id
-- uploaded_on — Date the file was sent up
+- uploaded_on — File upload timestamp
 
 ## submission_panel
 
-- panel_record — Unique identifier for the row
+- panel_record — Unique identifier for the panel assignment
 - submission_id — FK → submissions.submission_id
 - panelist_id — FK → users.account_id
 - panel_role — adviser / chair / member / coordinator / dept_head
-- name_public — Whether the signer's name can be searched
+- name_public — Public visibility flag for panelist name
 
 ## submission_tags
 
-- tag_record — Unique identifier for the row
+- tag_record — Unique identifier for tag record
 - submission_id — FK → submissions.submission_id
 - tag_category — domain / keyword / tool
-- tag_value — Text of the tag itself
+- tag_value — Tag label text
 
 ## review_actions
 
-- action_record — Unique identifier for the row
+- action_record — Unique identifier for review action
 - submission_id — FK → submissions.submission_id
-- reviewer_id — FK → users.account_id, null if automatic
+- reviewer_id — FK → users.account_id (null if automated check)
 - review_stage — validation / compliance / scope
 - decision_type — pass / fail / accept / reject
-- review_notes — Comments left by the reviewer
-- created_on — Date the action took place
+- review_notes — Evaluator review comments
+- created_on — Action execution timestamp
 
 ## Enums Reference
 
@@ -75,20 +82,19 @@
 - Software Design and Code Compilers
 - Theoretical Models and Algorithms
 
-### adric_lab (optional)
-- BIOL — Bioinformatics & Data Analysis Lab
-- CAR — Center for Automation Research
-- CITE4D — Center for ICT for Development
-- CeLT — Center for Language Technologies
-- CeHCI — Center for Human-Computer Interaction
-- CNIS —  Center for Networks & Information Security
-- CIVI — Center for Immersive Visual Systems
-- GAME — Graphics, Animation, Media, Entertainment
-- HXIL — Human Experience & Interaction Lab
-- TE3D — Technology, Educ., Ent., Empathy, Design
+### adric_lab (optional; null for bachelor's theses)
+- BIOL — BioL - Bioinformatics Lab
+- CAR — CAR - Automation Research
+- CITE4D — CITE4D - ICT for Development
+- CeLT — CeLT - Language Technologies
+- CeHCI — CeHCI - Computer Innovations
+- CNIS — CNIS - Information Security
+- CIVI — CIVI - Visual Innovations
+- GAME — GAME - Graphics and Animation
+- HXIL — HXIL - Human X Interaction
+- TE3D — TE3D - Technology Design
 
 ### collection_series
 - ETDB — Bachelor's Theses
 - ETDM — Master's Theses
-- ETDD — PhD Dissertations
-
+- ETDD — Doctoral Dissertations

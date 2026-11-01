@@ -3,6 +3,9 @@
 -- Default Password for all accounts: dlsu12345
 -- ==============================================================================
 
+-- Allow college-wide roles (assistants, admins) to have NULL home_dept
+ALTER TABLE public.users ALTER COLUMN home_dept DROP NOT NULL;
+
 -- Enable pgcrypto for password hashing
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
