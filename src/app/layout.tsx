@@ -3,9 +3,13 @@ import './globals.css';
 import AppLayoutWrapper from '@/components/AppLayoutWrapper';
 
 export const metadata: Metadata = {
-  title: 'The Green Archives | DLSU CCS Digital Repository',
+  title: 'The Green Archives | DLSU CCS',
   description:
-    'A centralized digital repository for the College of Computer Studies (CCS) at De La Salle University.',
+    'A centralized repository for the College of Computer Studies (CCS) at De La Salle University.',
+  icons: {
+    icon: '/icon.svg',
+    shortcut: '/icon.svg',
+  },
 };
 
 export default function RootLayout({

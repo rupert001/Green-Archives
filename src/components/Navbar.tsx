@@ -36,7 +36,7 @@ export default function Navbar() {
         <div className="flex items-center gap-8">
           {/* Brand Logo / Link (+ and x Asterisk in DLSU Green) */}
           <Link
-            href="/common/dashboard"
+            href="/"
             className="flex items-center gap-2 font-bold text-base tracking-tight text-dlsu-green hover:text-dlsu-dark transition group"
           >
             <svg

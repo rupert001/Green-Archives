@@ -1,9 +1,11 @@
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { PublicationItem, getCollectionLevel } from '@/types/database';
 import ResultsHeader from '@/components/discovery/ResultsHeader';
 import FacetSidebar from '@/components/discovery/FacetSidebar';
 import PublicationCard from '@/components/discovery/PublicationCard';
+import ResultsSkeleton from '@/components/discovery/ResultsSkeleton';
 import { ChevronRight } from 'lucide-react';
 
 interface ResultsPageProps {
@@ -19,7 +21,9 @@ interface ResultsPageProps {
   }>;
 }
 
-export default async function DiscoveryResultsPage({ searchParams }: ResultsPageProps) {
+export const dynamic = 'force-dynamic';
+
+async function ResultsContent({ searchParams }: ResultsPageProps) {
   const resolvedParams = await searchParams;
 
   const queryQ = (resolvedParams.q || '').trim();
@@ -83,9 +87,16 @@ export default async function DiscoveryResultsPage({ searchParams }: ResultsPage
         submission_id,
         student_id,
         work_title,
+        author_name,
+        adviser_name,
+        panel_chair,
+        panel_members,
+        keywords,
+        embargo_date,
         abstract_text,
         discipline,
         adric_lab,
+        collection_series,
         degree_name,
         release_type,
         embargo_span,
@@ -107,15 +118,21 @@ export default async function DiscoveryResultsPage({ searchParams }: ResultsPage
         return {
           submission_id: row.submission_id,
           student_id: row.student_id,
-          author_name: userObj?.full_name || 'Academic Scholar',
+          author_name: row.author_name || userObj?.full_name || 'Academic Scholar',
+          adviser_name: row.adviser_name,
+          panel_chair: row.panel_chair,
+          panel_members: row.panel_members,
+          keywords: row.keywords,
           work_title: row.work_title,
           abstract_text: row.abstract_text,
           discipline: row.discipline,
           adric_lab: row.adric_lab,
           home_dept: userObj?.home_dept || 'ST',
           degree_name: row.degree_name,
+          collection_series: row.collection_series,
           collection_level: getCollectionLevel(row.degree_name),
           release_type: row.release_type,
+          embargo_date: row.embargo_date,
           embargo_span: row.embargo_span,
           ip_covered: row.ip_covered,
           review_state: row.review_state,
@@ -137,7 +154,8 @@ export default async function DiscoveryResultsPage({ searchParams }: ResultsPage
       const matchTitle = item.work_title.toLowerCase().includes(qLower);
       const matchAbstract = item.abstract_text.toLowerCase().includes(qLower);
       const matchAuthor = item.author_name.toLowerCase().includes(qLower);
-      if (!matchTitle && !matchAbstract && !matchAuthor) {
+      const matchKeywords = item.keywords ? item.keywords.toLowerCase().includes(qLower) : false;
+      if (!matchTitle && !matchAbstract && !matchAuthor && !matchKeywords) {
         return false;
       }
     }
@@ -202,7 +220,7 @@ export default async function DiscoveryResultsPage({ searchParams }: ResultsPage
     <div className="space-y-6 py-2 max-w-5xl mx-auto">
       {/* Breadcrumb Navigation */}
       <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-slate-500">
-        <Link href="/common/dashboard" className="hover:text-dlsu-green transition">
+        <Link href="/" className="hover:text-dlsu-green transition">
           Home
         </Link>
         <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
@@ -251,5 +269,13 @@ export default async function DiscoveryResultsPage({ searchParams }: ResultsPage
         </main>
       </div>
     </div>
+  );
+}
+
+export default function DiscoveryResultsPage(props: ResultsPageProps) {
+  return (
+    <Suspense fallback={<ResultsSkeleton />}>
+      <ResultsContent {...props} />
+    </Suspense>
   );
 }
